@@ -1,11 +1,13 @@
 # pin-base
-MPF Base Pinball: a Mission Pinball Framework (0.81) starter game for a CobraPin controller.
+MPF Base Pinball: a Mission Pinball Framework (0.81) starter game for a CobraPin controller,
+with a full-screen video backglass driven by Godot (MPF-GMC).
 
 ## Requirements
 - **Python 3.10 – 3.14** (this project uses 3.13). Python 3.15 is *not* supported: Pillow has
   no prebuilt wheel for it, so `pip install mpf` fails trying to build Pillow from source.
 - CobraPin board (OPP gen2 firmware), connected over USB.
-- Media (display/sound): Godot + the MPF-GMC plugin. Not set up yet.
+- **Godot 4.5+** (standard build; developed on 4.7.2) for the display. The MPF-GMC 1.0.1
+  plugin is vendored in `addons/mpf-gmc`.
 
 ## Setup (Windows / PowerShell)
 ```powershell
@@ -15,24 +17,34 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1      # then `mpf` is on PATH
 mpf --version
 ```
+Install Godot from https://godotengine.org (this PC: `C:\Users\amp\Tools\Godot`). Open this
+folder in Godot once so it imports the project.
 
 ## Running
+Start the display first, then MPF (MPF connects to the display on port 5050):
 ```powershell
-mpf game -x -b      # virtual hardware, no media controller (config check / logic testing)
-mpf game -b         # real CobraPin hardware, no media controller
-mpf monitor         # switch/coil/light monitor GUI (run in a second terminal)
+& "C:\Users\amp\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe" --path .   # display
+mpf game            # real CobraPin hardware + display
+mpf game -x         # virtual hardware + display
+mpf game -b         # real hardware, no display
+mpf monitor         # switch/coil/light monitor GUI (run in another terminal)
 ```
+Display bench keys (click the window first): `A` / `'` slings, `Space` launch button,
+`Z` / `/` flipper buttons, `Esc` quits. Set `fullscreen=true` in `gmc.cfg` for the backbox.
 
 ## Layout
-- `config/config.yaml`: OPP platform + COM ports, switches, coils, flippers, playfield
-- `modes/attract`, `modes/base`: starter modes from `mpf init`
+- `config/config.yaml`: OPP platform + COM ports, switches, coils, flippers, slings, scoring
+- `machine_code/charge_launcher.py`: hold-to-charge ball launcher (power by hold time)
+- `modes/attract`, `modes/base`: attract mode (bench screen) and base game mode
+- `project.godot`, `gmc.cfg`: Godot display project (1920x1080 backglass)
+- `slides/`: display slides (`attract` = bench score, `base` = in-game score)
+- `scenes/`: reusable display pieces (launch power meter, score pop)
 
-## Bringing up the CobraPin
-1. Plug in and power the board, then find its two COM ports in Device Manager > Ports
-   (or run `[System.IO.Ports.SerialPort]::GetPortNames()`).
-2. Put them in `config/config.yaml` under `opp: ports:`.
-3. Flippers (dual-wound, J6 Bank A), slings (coils only) and flipper buttons (J1) are mapped
-   to the real wiring. The plunger lane switch (`0-0-3`) is still a placeholder.
-4. Run `mpf game -b` and use `mpf monitor` to check each switch.
+## Bench state
+- Flippers (dual-wound, J6 Bank A) and slings (autofire, 10 points each) run without a game.
+- Launch button: hold to charge (10–15 ms, ramps every 2 s), release to fire; auto-fires at
+  full power after 6 s. Tune in `config.yaml` under `c_auto_launch`.
+- No start button or trough yet, so sling points go to a bench score (`bench_score`).
 
-Docs: https://missionpinball.org/latest/hardware/opp/cobrapin/
+Docs: https://missionpinball.org/latest/hardware/opp/cobrapin/ ·
+https://missionpinball.org/latest/gmc/

@@ -70,7 +70,7 @@ coils:
   # J6 slot 1: Q9 / D9
   c_flipper_right_main:
     number: 0-0-8
-    default_pulse_ms: 20     # bench-tuned 2026-11-26 (12 and 18 too weak)
+    default_pulse_ms: 22     # bench-tuned 2026-12-05 (20 slightly weak on the right)
   # J6 slot 2: Q10 / D10
   c_flipper_left_main:
     number: 0-0-9
@@ -97,9 +97,13 @@ coils:
     number: 0-0-12
     default_pulse_ms: 10     # 12 felt a little strong 2026-12-05
   # J6 slot 8: Q14 / D14
+  # Hold-to-charge launcher (machine_code/charge_launcher.py):
+  #   default_pulse_ms = minimum power (tap), max_pulse_ms = full charge.
+  #   MPF refuses any pulse longer than max_pulse_ms (hard safety cap).
   c_auto_launch:
     number: 0-0-13
-    default_pulse_ms: 10     # conservative start: raise in 2-3 ms steps
+    default_pulse_ms: 10
+    max_pulse_ms: 15         # min + 5, per 2026-12-05
   # J6 slot 9: Q15 / D15 (0-0-14) unused
 
 # ---------------------------------------------------------------
@@ -140,13 +144,15 @@ autofire_coils:
     switch: s_sling_left
     enable_events: machine_reset_phase_3
     disable_events: shutdown
-  # Auto launch: the button fires the launch coil directly (hardware
-  # rule, no ball detection in the lane).
-  auto_launch:
-    coil: c_auto_launch
-    switch: s_launch_button
-    enable_events: machine_reset_phase_3
-    disable_events: shutdown
+
+# ---------------------------------------------------------------
+# Custom code
+# ---------------------------------------------------------------
+# Hold-to-charge launcher: hold s_launch_button to build power (sawtooth,
+# min -> max every 2 s), release to fire c_auto_launch. Auto-fires at max
+# after 6 s of holding. Fires even with no ball in the lane.
+custom_code:
+  - machine_code.charge_launcher.ChargeLauncher
 
 # ---------------------------------------------------------------
 # Playfield
@@ -164,3 +170,23 @@ playfields:
   playfield:
     default_source_device: bd_virtual_source
     tags: default
+
+# ---------------------------------------------------------------
+# Scoring
+# ---------------------------------------------------------------
+# BENCH SCORE: there's no game yet (no start button or trough), so sling
+# hits add to a machine variable that the attract slide shows. Real game
+# scoring (player "score") lives in modes/base/config/base.yaml.
+variable_player:
+  machine_reset_phase_3:
+    bench_score:
+      action: set_machine
+      int: 0
+  s_sling_right_active:
+    bench_score:
+      action: add_machine
+      int: 10
+  s_sling_left_active:
+    bench_score:
+      action: add_machine
+      int: 10

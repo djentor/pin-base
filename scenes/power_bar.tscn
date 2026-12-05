@@ -1,0 +1,53 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/power_bar.gd" id="1_bar"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_bg"]
+bg_color = Color(0.05, 0.05, 0.12, 0.85)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.55, 0.6, 1, 0.9)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_fill"]
+bg_color = Color(0, 0.85, 1, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+expand_margin_left = -6.0
+expand_margin_top = -6.0
+expand_margin_right = -6.0
+expand_margin_bottom = -6.0
+
+[node name="PowerBar" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1400.0
+offset_bottom = 150.0
+script = ExtResource("1_bar")
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 0
+offset_right = 1400.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.8, 0.85, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 44
+text = "LAUNCH POWER"
+horizontal_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="."]
+layout_mode = 0
+offset_top = 76.0
+offset_right = 1400.0
+offset_bottom = 140.0
+theme_override_styles/background = SubResource("StyleBox_bg")
+theme_override_styles/fill = SubResource("StyleBox_fill")
+show_percentage = false

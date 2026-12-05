@@ -3,5 +3,7 @@
 # Attract mode that starts when the machine boots up, stops
 # whenever a game is started, and re-starts after the game ends.
 
+# "attract" (slides/attract.tscn) is the bench screen for now: bench score
+# plus the launcher power bar.
 slide_player:
   mode_attract_started: attract

@@ -1,0 +1,30 @@
+; Godot project for the MPF Godot Media Controller (GMC): full-screen
+; video backglass (1920x1080 LCD in the backbox).
+; Open this folder in Godot 4.5+ (installed at C:\Users\amp\Tools\Godot).
+
+config_version=5
+
+[application]
+
+config/name="pin-base"
+run/main_scene="res://addons/mpf-gmc/slides/window.tscn"
+config/features=PackedStringArray("4.7")
+
+[autoload]
+
+MPF="*res://addons/mpf-gmc/mpf_gmc.gd"
+
+[display]
+
+; Slides are designed at 1920x1080. On the bench the window opens at
+; 1280x720 and scales; set fullscreen=true in gmc.cfg for the backbox.
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/mpf-gmc/plugin.cfg")
