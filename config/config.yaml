@@ -91,11 +91,11 @@ coils:
   # J6 slot 6: Q1 / D1
   c_sling_right:
     number: 0-0-0
-    default_pulse_ms: 12     # bench-tuned 2026-11-24
+    default_pulse_ms: 10     # 12 felt a little strong 2026-12-05
   # J6 slot 7: Q13 / D13
   c_sling_left:
     number: 0-0-12
-    default_pulse_ms: 12     # bench-tuned 2026-11-24
+    default_pulse_ms: 10     # 12 felt a little strong 2026-12-05
   # J6 slot 8: Q14 / D14
   c_auto_launch:
     number: 0-0-13
