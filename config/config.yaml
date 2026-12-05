@@ -35,22 +35,27 @@ modes:
   - base
 
 # ---------------------------------------------------------------
-# Switches: J1 direct inputs
+# Switches: direct inputs (J5 on the silkscreen), board 0
+# Connector order: 0-0-1, 0-0-2, 0-0-3 (empty), GND (black common),
+#                  0-0-8, 0-0-9, 0-0-10, 0-0-11 (empty)
 # ---------------------------------------------------------------
 switches:
   s_flipper_right:
-    number: 0-0-1        # J1
+    number: 0-0-1
     tags: right_flipper
   s_flipper_left:
-    number: 0-0-2        # J1
+    number: 0-0-2
     tags: left_flipper
   s_plunger_lane:
     number: 0-0-3        # PLACEHOLDER: change when the plunger lane switch is wired
-  # Slingshot leaf switches: NOT WIRED YET. When they are, add:
-  # s_sling_right:
-  #   number: 0-0-?
-  # s_sling_left:
-  #   number: 0-0-?
+  # Wired 2026-12-05. Pairing with coils is ASSUMED from wiring order
+  # (first new switch -> first new coil). Confirm in the monitor.
+  s_sling_right:
+    number: 0-0-8
+  s_sling_left:
+    number: 0-0-9
+  s_switch_10:
+    number: 0-0-10       # third new switch: rename once we know what it is
 
 # ---------------------------------------------------------------
 # Coils: J6, Bank A (HV_A via J13, fuse F1 = 2.5A)
@@ -85,15 +90,18 @@ coils:
     allow_enable: true
     default_pulse_ms: 12
     default_hold_power: 1.0
-  # J6 slot 6: Q1 / D1 (switch not wired yet)
+  # J6 slot 6: Q1 / D1
   c_sling_right:
     number: 0-0-0
     default_pulse_ms: 12     # bench-tuned 2026-11-24
-  # J6 slot 7: Q13 / D13 (switch not wired yet)
+  # J6 slot 7: Q13 / D13
   c_sling_left:
     number: 0-0-12
     default_pulse_ms: 12     # bench-tuned 2026-11-24
-  # J6 slot 8: Q14 / D14 (0-0-13) unused
+  # J6 slot 8: Q14 / D14 (wired 2026-12-05, device TBD: rename once known)
+  c_coil_13:
+    number: 0-0-13
+    default_pulse_ms: 10     # conservative until we know what it drives
   # J6 slot 9: Q15 / D15 (0-0-14) unused
 
 # ---------------------------------------------------------------
@@ -120,15 +128,20 @@ flippers:
     enable_events: machine_reset_phase_3
     disable_events: shutdown
 
-# Slingshots: add once the leaf switches are wired (coil and switch must
-# both be on the same board, board 0 here):
-# autofire_coils:
-#   right_slingshot:
-#     coil: c_sling_right
-#     switch: s_sling_right
-#   left_slingshot:
-#     coil: c_sling_left
-#     switch: s_sling_left
+# Slingshots: coil and switch must both be on the same board (board 0).
+# BENCH TEST: enabled at startup like the flippers. For normal play,
+# remove enable_events/disable_events so they only run during a ball.
+autofire_coils:
+  right_slingshot:
+    coil: c_sling_right
+    switch: s_sling_right
+    enable_events: machine_reset_phase_3
+    disable_events: shutdown
+  left_slingshot:
+    coil: c_sling_left
+    switch: s_sling_left
+    enable_events: machine_reset_phase_3
+    disable_events: shutdown
 
 # ---------------------------------------------------------------
 # Playfield + minimal ball device
