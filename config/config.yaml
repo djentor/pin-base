@@ -46,16 +46,14 @@ switches:
   s_flipper_left:
     number: 0-0-2
     tags: left_flipper
-  s_plunger_lane:
-    number: 0-0-3        # PLACEHOLDER: change when the plunger lane switch is wired
   # Wired 2026-12-05. Pairing with coils is ASSUMED from wiring order
   # (first new switch -> first new coil). Confirm in the monitor.
   s_sling_right:
     number: 0-0-8
   s_sling_left:
     number: 0-0-9
-  s_switch_10:
-    number: 0-0-10       # third new switch: rename once we know what it is
+  s_plunger_lane:
+    number: 0-0-10       # auto launch lane: ball present
 
 # ---------------------------------------------------------------
 # Coils: J6, Bank A (HV_A via J13, fuse F1 = 2.5A)
@@ -98,10 +96,10 @@ coils:
   c_sling_left:
     number: 0-0-12
     default_pulse_ms: 12     # bench-tuned 2026-11-24
-  # J6 slot 8: Q14 / D14 (wired 2026-12-05, device TBD: rename once known)
-  c_coil_13:
+  # J6 slot 8: Q14 / D14
+  c_auto_launch:
     number: 0-0-13
-    default_pulse_ms: 10     # conservative until we know what it drives
+    default_pulse_ms: 10     # conservative start: raise in 2-3 ms steps
   # J6 slot 9: Q15 / D15 (0-0-14) unused
 
 # ---------------------------------------------------------------
@@ -147,12 +145,11 @@ autofire_coils:
 # Playfield + minimal ball device
 # ---------------------------------------------------------------
 # MPF requires a playfield, and a playfield requires a source ball device.
-# Until the trough is wired, a coil-less (mechanical eject) plunger lane
-# fills that role. It never fires anything.
+# Until the trough is wired, the auto launch lane fills that role.
 ball_devices:
   bd_plunger_lane:
     ball_switches: s_plunger_lane
-    mechanical_eject: true
+    eject_coil: c_auto_launch
     eject_timeouts: 3s
 
 playfields:
