@@ -52,8 +52,8 @@ switches:
     number: 0-0-8
   s_sling_left:
     number: 0-0-9
-  s_plunger_lane:
-    number: 0-0-10       # auto launch lane: ball present
+  s_launch_button:
+    number: 0-0-10       # auto launch button
 
 # ---------------------------------------------------------------
 # Coils: J6, Bank A (HV_A via J13, fuse F1 = 2.5A)
@@ -140,19 +140,27 @@ autofire_coils:
     switch: s_sling_left
     enable_events: machine_reset_phase_3
     disable_events: shutdown
+  # Auto launch: the button fires the launch coil directly (hardware
+  # rule, no ball detection in the lane).
+  auto_launch:
+    coil: c_auto_launch
+    switch: s_launch_button
+    enable_events: machine_reset_phase_3
+    disable_events: shutdown
 
 # ---------------------------------------------------------------
-# Playfield + minimal ball device
+# Playfield
 # ---------------------------------------------------------------
 # MPF requires a playfield, and a playfield requires a source ball device.
-# Until the trough is wired, the auto launch lane fills that role.
+# There's no trough or lane switch yet, so this is a switchless stand-in
+# that drives nothing. Replace it with the trough once that's wired.
 ball_devices:
-  bd_plunger_lane:
-    ball_switches: s_plunger_lane
-    eject_coil: c_auto_launch
+  bd_virtual_source:
+    ball_capacity: 1
+    mechanical_eject: true
     eject_timeouts: 3s
 
 playfields:
   playfield:
-    default_source_device: bd_plunger_lane
+    default_source_device: bd_virtual_source
     tags: default
