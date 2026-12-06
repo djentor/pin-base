@@ -4,7 +4,8 @@ extends Control
 ## If a clip is missing, the still image underneath (if any) stays visible.
 ##
 ## Main screen flow (events posted by modes/ss_georgie/config/ss_georgie.yaml):
-##   mode_ss_georgie_started -> boat_start  (loops while the ball waits / until the first hit)
+##   slide token bg_video    -> that clip   (ss_georgie sends bg_video: boat_start with its
+##                                           main-slide update; loops until the first hit)
 ##   georgie_started         -> hi_georgie  (first playfield hit, not the boat target)
 ##   georgie_ended           -> pw_teeth    (after 1:28, only if Hi Georgie is still on)
 ##   ball_will_end           -> pw_teeth    (if Hi Georgie is playing; boat_start just stops)
@@ -22,7 +23,6 @@ signal clip_finished(clip: String)
 @export var looping: PackedStringArray = ["trailer", "boat_start"]
 ## MPF event -> clip name (always switches).
 @export var event_clips: Dictionary = {
-	"mode_ss_georgie_started": "boat_start",
 	"georgie_started": "hi_georgie",
 }
 ## MPF event -> {clip playing now: clip to switch to}. "" = stop. Ignored if another clip is on.
@@ -76,13 +76,27 @@ func _ready() -> void:
 			if map.has(current):
 				_go(map[current])
 		MPF.server.add_event_handler(ev, _handlers[ev])
+	# slide_player tokens: bg_video: <clip> (or "" to stop)
+	var slide = MPF.util.find_parent_slide_or_widget(self)
+	if slide:
+		slide.register_updater(self)
 	if start_clip != "":
 		play(start_clip)
+
+
+## Called by the parent slide on slide_player "update" actions.
+func update(settings: Dictionary, kwargs: Dictionary = {}) -> void:
+	var clip = kwargs.get("bg_video", settings.get("tokens", {}).get("bg_video"))
+	if clip != null:
+		_go(str(clip).strip_edges())
 
 
 func _exit_tree() -> void:
 	if Engine.is_editor_hint():
 		return
+	var slide = MPF.util.find_parent_slide_or_widget(self)
+	if slide:
+		slide.remove_updater(self)
 	for ev in _handlers:
 		MPF.server.remove_event_handler(ev, _handlers[ev])
 
@@ -102,6 +116,7 @@ func play(clip: String) -> bool:
 	_active.stream = stream
 	_active.loop = clip in looping
 	_active.play()
+	print("Background video: %s%s" % [clip, " (full screen)" if _active == _full else ""])
 	visible = _active == _player
 	_full_layer.visible = _active == _full
 	return true

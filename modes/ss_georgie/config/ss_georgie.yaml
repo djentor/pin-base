@@ -42,6 +42,9 @@ slide_player:
       action: update
       tokens:
         mode_title: SS GEORGIE
+        # Sent with the slide update (not as a separate event) so the display
+        # can't miss it while the main slide is still being created.
+        bg_video: boat_start
 
 widget_player:
   mode_ss_georgie_started:

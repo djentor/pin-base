@@ -1,6 +1,6 @@
-# pin-base
-MPF Base Pinball: a Mission Pinball Framework (0.81) starter game for a CobraPin controller,
-with a full-screen video backglass driven by Godot (MPF-GMC).
+# IT
+An IT-themed pinball game built on Mission Pinball Framework (0.81) for a CobraPin controller,
+with a full-screen video backglass driven by Godot (MPF-GMC). Repo: `pin-base`.
 
 ## Requirements
 - **Python 3.10 – 3.14** (this project uses 3.13). Python 3.15 is *not* supported: Pillow has
@@ -29,8 +29,9 @@ mpf game -x         # virtual hardware + display
 mpf game -b         # real hardware, no display
 mpf monitor         # switch/coil/light monitor GUI (run in another terminal)
 ```
-Display bench keys (click the window first): `A` / `'` slings, `Space` launch button,
-`Z` / `/` flipper buttons, `Esc` quits. Set `fullscreen=true` in `gmc.cfg` for the backbox.
+Display bench keys (click the window first): `A` / `'` slings, `Space` launch button
+(starts a game in attract), `Z` / `/` flipper buttons, `D` drain (ends the current ball),
+`Esc` quits. Set `fullscreen=true` in `gmc.cfg` for the backbox.
 
 ## Layout
 - `config/config.yaml`: OPP platform + COM ports, switches, coils, flippers, slings, scoring
@@ -39,7 +40,7 @@ Display bench keys (click the window first): `A` / `'` slings, `Space` launch bu
 - `modes/attract`, `modes/base`: attract mode (bench screen) and base game mode (scoring)
 - `modes/ss_georgie`: game-start mode (each player's first ball): launch, Hi Georgie, PW Teeth
 - `project.godot`, `gmc.cfg`: Godot display project (1920x1080 backglass)
-- `slides/`: display slides (`attract` = bench score, `main` = in-game screen from the
+- `slides/`: display slides (`attract` = trailer video, `main` = in-game screen from the
   Figma "IT Pinball UI" file)
 - `widgets/callout.tscn`: centre pop-up text (tokens `title`, `subtitle`)
 - `scenes/ui/`: main-screen pieces (balloon ball tracker, blood power meter, score banner, font loader)
@@ -67,8 +68,7 @@ H first hit (Hi Georgie), G Georgie over (PW Teeth), D drain, S score, 1-4 playe
   every 2 s), release to fire; auto-fires at full power after 6 s. Tune in `config.yaml` under
   `c_auto_launch`.
 - No trough yet: `machine: min_balls: 0` lets a game start with no balls counted, and a ball
-  never drains, so the game doesn't end on its own. Sling points outside a game go to
-  `bench_score`.
+  never drains on its own: press `D` on the display to end the ball.
 
 Docs: https://missionpinball.org/latest/hardware/opp/cobrapin/ ·
 https://missionpinball.org/latest/gmc/

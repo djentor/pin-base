@@ -69,8 +69,7 @@ func _arg(prefix: String) -> String:
 # --- SS Georgie stages (what the MPF config triggers in a real game) ---
 
 func _ball_ready() -> void:
-	_slide.action_update({"tokens": {"mode_title": "SS GEORGIE"}})
-	_bg().play("boat_start")
+	_slide.action_update({"tokens": {"mode_title": "SS GEORGIE", "bg_video": "boat_start"}})
 	_meter().show_meter()
 	_show_callout("LAUNCH BALL", "Hit the boat to stop it")
 

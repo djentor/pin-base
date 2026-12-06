@@ -1,6 +1,6 @@
 #config_version=6
 
-## MPF Main Machine Config File: pin-base (CobraPin bench setup)
+## MPF Main Machine Config File: IT (CobraPin bench setup)
 #
 # Controller: CobraPin (OPP platform, gen2 firmware, dual STM32 boards)
 # Docs: https://missionpinball.org/latest/hardware/opp/cobrapin/
