@@ -33,3 +33,9 @@ mono_crash.*.json
 *.exe
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
+
+# Source video clips (only the converted .ogv files are used by the game)
+videos/*.mov
+videos/*.mp4
+videos/*.m4v
+.DS_Store

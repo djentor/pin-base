@@ -33,6 +33,7 @@ opp:
 modes:
   - attract
   - base
+  - ss_georgie
 
 # ---------------------------------------------------------------
 # Switches: direct inputs (J5 on the silkscreen), board 0
@@ -48,10 +49,14 @@ switches:
     tags: left_flipper
   # Wired 2026-12-05. Pairing with coils is ASSUMED from wiring order
   # (first new switch -> first new coil). Confirm in the monitor.
+  # playfield_hit: counts as a playfield hit (starts Hi Georgie in SS Georgie). Tag every
+  # playfield switch this way EXCEPT the moving boat drop target.
   s_sling_right:
     number: 0-0-8
+    tags: playfield_hit
   s_sling_left:
     number: 0-0-9
+    tags: playfield_hit
   s_launch_button:
     number: 0-0-10       # auto launch button
 
@@ -171,6 +176,11 @@ playfields:
     default_source_device: bd_virtual_source
     tags: default
 
+# BENCH: with no trough MPF counts 0 balls and refuses to start a game.
+# Allow it anyway so the launch button can start one. Remove once the trough is in.
+machine:
+  min_balls: 0
+
 # ---------------------------------------------------------------
 # Scoring
 # ---------------------------------------------------------------
@@ -190,3 +200,17 @@ variable_player:
     bench_score:
       action: add_machine
       int: 10
+
+# Main game screen (slides/main.tscn) stays up for the whole game so ball-drain
+# animations aren't cut off when the base mode stops between balls.
+slide_player:
+  game_started: main
+  game_ended:
+    main:
+      action: remove
+  # Top-left mode name goes blank in normal play (after SS Georgie).
+  mode_ss_georgie_stopped:
+    main:
+      action: update
+      tokens:
+        mode_title: " "

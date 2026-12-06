@@ -15,5 +15,5 @@ variable_player:
   s_sling_left_active:
     score: 10
 
-slide_player:
-  mode_base_started: base
+# Normal play shows no mode text or callouts. The game-start mode
+# (modes/ss_georgie) handles its own text and videos.

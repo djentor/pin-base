@@ -1,6 +1,7 @@
-"""Hold-to-charge ball launcher.
+"""Launch button: starts the game, then works as a hold-to-charge launcher.
 
-Hold the launch button to build power; release to fire.
+- No game running: press and release to start a game (no coil fire).
+- Game running: hold the launch button to build power; release to fire.
 
 - Power ramps from the coil's default_pulse_ms (min) up to its
   max_pulse_ms (max) over RAMP_S seconds, then drops back to min and
@@ -13,7 +14,7 @@ max_pulse_ms). MPF refuses any pulse above max_pulse_ms, so that value
 is also the hard safety cap.
 
 Events posted (for lights/sounds later):
-  launcher_charge_started
+  launcher_charge_started    (only while a game is running)
   launcher_fired       pulse_ms=<int>, held_s=<float>, timed_out=<bool>
 
 Machine variable (for the display's power bar):
@@ -45,6 +46,7 @@ class ChargeLauncher(CustomCode):
 
     def on_load(self):
         self._press_time = None
+        self._start_pressed = False
         self._last_fire_time = -COOLDOWN_S
         self.machine.events.add_handler("init_phase_4", self._setup)
 
@@ -68,8 +70,15 @@ class ChargeLauncher(CustomCode):
     def _now(self):
         return self.machine.clock.get_time()
 
+    def _game_running(self):
+        return self.machine.game is not None
+
     def _pressed(self, **kwargs):
         del kwargs
+        if not self._game_running():
+            # Attract: this press is a start button. The game starts on release.
+            self._start_pressed = True
+            return
         if self._press_time is not None:
             return
         if self._now() - self._last_fire_time < COOLDOWN_S:
@@ -82,10 +91,29 @@ class ChargeLauncher(CustomCode):
 
     def _released(self, **kwargs):
         del kwargs
+        if self._start_pressed:
+            self._start_pressed = False
+            if not self._game_running():
+                self._request_game_start()
+            return
         if self._press_time is None:
             return
         held = self._now() - self._press_time
         self._fire(self.pulse_for(held), held, timed_out=False)
+
+    def _request_game_start(self):
+        """Same approval path as a start button in attract mode."""
+        self._last_fire_time = self._now()   # cooldown so the next press doesn't fire instantly
+        self.info_log("Launch button: requesting game start")
+        self.machine.events.post_boolean("request_to_start_game",
+                                         callback=self._start_result)
+
+    def _start_result(self, ev_result=True, **kwargs):
+        del kwargs
+        if ev_result is False:
+            self.info_log("Game start was denied")
+            return
+        self.machine.events.post("game_start", buttons=[], hold_time=0)
 
     def _timed_out(self):
         if self._press_time is None:

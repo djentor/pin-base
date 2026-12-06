@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://addons/mpf-gmc/classes/mpf_slide.gd" id="1_slide"]
 [ext_resource type="Script" path="res://addons/mpf-gmc/classes/mpf_variable.gd" id="2_var"]
 [ext_resource type="PackedScene" path="res://scenes/power_bar.tscn" id="3_bar"]
 [ext_resource type="Script" path="res://scenes/score_pulse.gd" id="4_pulse"]
+[ext_resource type="Script" path="res://scenes/ui/video_background.gd" id="5_video"]
 
 [sub_resource type="Gradient" id="Gradient_bg"]
 offsets = PackedFloat32Array(0, 1)
@@ -27,6 +28,19 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 texture = SubResource("Tex_bg")
 expand_mode = 1
+
+[node name="Trailer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("5_video")
+start_clip = "trailer"
+event_clips = {}
+from_clips = {}
+after_clips = {}
+finish_events = {}
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 0

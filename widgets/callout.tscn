@@ -1,0 +1,53 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://widgets/callout.gd" id="1_callout"]
+[ext_resource type="Script" path="res://addons/mpf-gmc/classes/mpf_variable.gd" id="2_var"]
+[ext_resource type="Script" path="res://scenes/ui/ui_font.gd" id="3_font"]
+
+[node name="callout" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 916.0
+mouse_filter = 2
+script = ExtResource("1_callout")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_top = 400.0
+offset_right = 1920.0
+offset_bottom = 480.0
+theme_override_colors/font_color = Color(0.741, 0.016, 0.02, 1)
+theme_override_font_sizes/font_size = 64
+text = "LAUNCH BALL"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_var")
+variable_type = 1
+variable_name = "title"
+initialize_empty = false
+
+[node name="UiFont" type="Node" parent="Title"]
+script = ExtResource("3_font")
+family = "Shadow of the deads Over"
+spacing = 6.4
+stroke = 8.0
+
+[node name="Subtitle" type="Label" parent="."]
+layout_mode = 0
+offset_top = 532.7
+offset_right = 1920.0
+offset_bottom = 612.7
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 64
+text = "Hit the boat to stop it"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_var")
+variable_type = 1
+variable_name = "subtitle"
+
+[node name="UiFont" type="Node" parent="Subtitle"]
+script = ExtResource("3_font")
+family = "it font"
+spacing = 6.4

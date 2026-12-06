@@ -1,0 +1,64 @@
+#config_version=6
+
+# SS Georgie: the game-start mode. Runs on each player's first ball.
+#
+#   ball ready      -> boat_start video, "SS GEORGIE" top left,
+#                      callout LAUNCH BALL / Hit the boat to stop it, power meter
+#   launched        -> LAUNCH BALL fades out (subtitle stays), power meter hides
+#   first hit       -> hi_georgie video, callout GET THE BOAT / Hit the sewer targets
+#   1:28 or drain   -> pw_teeth full screen over everything, callout removed
+#   pw_teeth ends   -> mode ends (the display posts pw_teeth_done) -> normal play, no text
+#
+# "First hit" = any switch tagged playfield_hit (posts sw_playfield_hit). The
+# moving boat drop target must NOT carry that tag.
+# Videos are switched by the main slide's BgVideo (scenes/ui/video_background.gd).
+
+mode:
+  start_events: ball_started{ball==1}
+  stop_events: pw_teeth_done, ball_will_end
+  priority: 200
+
+counters:
+  georgie_first_hit:
+    count_events: sw_playfield_hit
+    count_complete_value: 1
+    events_when_complete: georgie_started
+
+timers:
+  georgie:
+    start_value: 88          # 1 min 28 s
+    end_value: 0
+    direction: down
+    control_events:
+      - action: start
+        event: georgie_started
+
+event_player:
+  timer_georgie_complete: georgie_ended
+
+slide_player:
+  mode_ss_georgie_started:
+    main:
+      action: update
+      tokens:
+        mode_title: SS GEORGIE
+
+widget_player:
+  mode_ss_georgie_started:
+    callout:
+      tokens:
+        title: LAUNCH BALL
+        subtitle: Hit the boat to stop it
+  launcher_fired:
+    callout:
+      action: method
+      method: hide_title
+  georgie_started:
+    callout:
+      action: update
+      tokens:
+        title: GET THE BOAT
+        subtitle: Hit the sewer targets
+  georgie_ended:
+    callout:
+      action: remove
