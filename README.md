@@ -29,6 +29,10 @@ mpf game -x         # virtual hardware + display
 mpf game -b         # real hardware, no display
 mpf monitor         # switch/coil/light monitor GUI (run in another terminal)
 ```
+Or run `.\tools\run_it.ps1` (add `-Virtual` for no hardware). It starts the display, waits for it,
+then starts MPF; closing the MPF window closes the display. The "IT Pinball" desktop shortcut
+runs it.
+
 Display bench keys (click the window first): `A` / `'` slings, `Space` launch button
 (starts a game in attract), `Z` / `/` flipper buttons, `D` drain (ends the current ball),
 `Esc` quits. Set `fullscreen=true` in `gmc.cfg` for the backbox.
