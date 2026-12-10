@@ -42,10 +42,15 @@ Display bench keys (click the window first): `A` / `'` slings, `Space` launch bu
 - `machine_code/charge_launcher.py`: launch button. Starts a game from attract, then is a
   hold-to-charge ball launcher (power by hold time)
 - `modes/attract`, `modes/base`: attract mode (bench screen) and base game mode (scoring)
+- `modes/high_score`: top 5 scores (MPF's built-in mode, saved in `data/high_scores.yaml`).
+  A top 5 score at game end opens initials entry (`slides/high_score.tscn`): flippers move,
+  launch button picks (it never fires the coil there), DEL / END. 60 s to finish or the score
+  isn't saved; END with no letters uses a random Losers Club name
 - `modes/ss_georgie`: game-start mode (each player's first ball): launch, Hi Georgie, PW Teeth
 - `project.godot`, `gmc.cfg`: Godot display project (1920x1080 backglass)
-- `slides/`: display slides (`attract` = trailer video, `main` = in-game screen from the
-  Figma "IT Pinball UI" file)
+- `slides/`: display slides from the Figma "IT Pinball UI" file: `attract` = trailer video with
+  the LOSERS CLUB top 5 high scores (slide in from the bottom, replay every 20 s) and a
+  flashing PRESS START; `main` = in-game screen
 - `widgets/callout.tscn`: centre pop-up text (tokens `title`, `subtitle`)
 - `scenes/ui/`: main-screen pieces (balloon ball tracker, blood power meter, score banner, font loader)
 - `assets/ui/`: images exported from Figma; `fonts/`: the game's .ttf/.otf files
@@ -60,6 +65,25 @@ Display bench keys (click the window first): `A` / `'` slings, `Space` launch bu
   4. After 1:28, or if the ball drains: `pw_teeth` plays once, full screen over everything.
   5. Then normal play: no mode text or callouts, still image background.
 
+  Music: during a game, `Music/music_track_1`, `_2`, … (.mp3/.ogg/.wav) play in number order and
+  loop back to track 1 (`scenes/ui/music_player.gd` on the main slide). The music ducks 18 dB
+  while any background or drain video plays, and comes back up when it stops. Kept local, like
+  the videos.
+
+  Ball drain: a random `drain_*.ogv` clip plays once, full screen (any file named `drain_…` is
+  picked up; never the same one twice in a row). Exceptions: during Hi Georgie it's `pw_teeth`,
+  and a playing `pw_teeth` isn't interrupted.
+
+Preview the attract screen without MPF (fake scores; R replays the slide-in, N new scores):
+```powershell
+& "C:\Users\amp\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe" --path . res://scenes/ui/attract_preview.tscn
+```
+
+Preview initials entry without MPF (Z / `/` move, Space picks):
+```powershell
+& "C:\Users\amp\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe" --path . res://scenes/ui/high_score_preview.tscn
+```
+
 Preview the main screen without MPF. B ball ready, hold/release Space to charge and launch,
 H first hit (Hi Georgie), G Georgie over (PW Teeth), D drain, S score, 1-4 players, N next player:
 ```powershell
@@ -67,9 +91,12 @@ H first hit (Hi Georgie), G Georgie over (PW Teeth), D drain, S score, 1-4 playe
 ```
 
 ## Bench state
-- Flippers (dual-wound, J6 Bank A) and slings (autofire, 10 points each) run without a game.
-- Launch button: press in attract to start a game. In a game, hold to charge (10–15 ms, ramps
-  every 2 s), release to fire; auto-fires at full power after 6 s. Tune in `config.yaml` under
+- Flippers (dual-wound, J6 Bank A) and slings (autofire, 10 points each, max once a second)
+  run without a game.
+- Upper right flipper: main winding on 0-0-14 (18 ms), fired by the right flipper button. Its
+  hold winding shares the right flipper's hold wire, so the right hold driver holds both.
+- Launch button: press in attract to start a game. In a game, hold to charge (10–15 ms, full
+  after 2 s and stays full), release to fire; auto-fires at full power after 6 s. Tune in `config.yaml` under
   `c_auto_launch`.
 - No trough yet: `machine: min_balls: 0` lets a game start with no balls counted, and a ball
   never drains on its own: press `D` on the display to end the ball.

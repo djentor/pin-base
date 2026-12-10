@@ -6,9 +6,9 @@ extends Control
 ##   Space (hold) charge, release to launch: title and power meter fade out
 ##   H  first playfield hit: Hi Georgie video, GET THE BOAT / Hit the sewer targets
 ##   G  Georgie over (1:28): PW Teeth full screen, then normal play with no text
-##   D  drain (balloon pop; during Hi Georgie also jumps to PW Teeth)
+##   D  drain (balloon pop; PW Teeth during Hi Georgie, otherwise a random drain_ clip)
 ## Other keys: S add score, 1-4 players, N next player, R reset scores
-## Screenshot checks:  -- --shot=<file.png> [--stage=launched|georgie|teeth|normal]
+## Screenshot checks:  -- --shot=<file.png> [--stage=launched|georgie|teeth|normal|drain]
 ##                      [--wait=<s>] [--power=<0-100>] [--pop] [--multi] [--clip=<name>]
 
 const MAIN := preload("res://slides/main.tscn")
@@ -47,6 +47,10 @@ func _ready() -> void:
 		"normal":
 			_launched()
 			_normal()
+		"drain":
+			_launched()
+			_normal()
+			_bg()._on_drain()
 	var wait := _arg("--wait=")
 	await get_tree().create_timer(float(wait) if wait != "" else 1.5).timeout
 	if _arg("--power=") != "":
@@ -102,7 +106,7 @@ func _on_clip_finished(clip: String) -> void:
 		_normal()
 
 
-# --- launcher (same curve as charge_launcher.py: 0-100% every 2 s, auto-fire at 6 s) ---
+# --- launcher (same curve as charge_launcher.py: 0-100% over 2 s, then full; auto-fire at 6 s) ---
 
 func _process(_delta: float) -> void:
 	if _charge_start < 0:
@@ -111,7 +115,7 @@ func _process(_delta: float) -> void:
 	if held >= 6.0:
 		_fire(100.0)
 	else:
-		_set_power(fmod(held, 2.0) / 2.0 * 100.0)
+		_set_power(minf(held / 2.0, 1.0) * 100.0)
 
 
 func _fire(pct: float) -> void:
@@ -145,8 +149,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_teeth()
 		KEY_D:
 			_tracker().pop(int(MPF.game.player.ball) - 1)
-			if _bg().current == "hi_georgie":
-				_teeth()
+			# Same as a real drain: PW Teeth during Hi Georgie, otherwise a random drain_ clip.
+			var was: String = _bg().current
+			_bg()._on_drain()
+			if was == "hi_georgie":
+				_remove_callout()
 			await get_tree().create_timer(1.4).timeout
 			MPF.game.player.ball = min(int(MPF.game.player.ball) + 1, 3)
 		KEY_S:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://addons/mpf-gmc/classes/mpf_slide.gd" id="1_slide"]
 [ext_resource type="Script" path="res://addons/mpf-gmc/classes/mpf_variable.gd" id="2_var"]
@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/blood_drip.png" id="8_drip"]
 [ext_resource type="Script" path="res://scenes/ui/blood_meter.gd" id="9_meter"]
 [ext_resource type="Script" path="res://scenes/ui/video_background.gd" id="10_video"]
+[ext_resource type="Script" path="res://scenes/ui/music_player.gd" id="11_music"]
 
 [sub_resource type="Shader" id="Shader_paper"]
 code = "shader_type canvas_item;
@@ -29,6 +30,9 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1_slide")
+
+[node name="Music" type="Node" parent="."]
+script = ExtResource("11_music")
 
 [node name="Video" type="Control" parent="."]
 clip_contents = true

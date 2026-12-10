@@ -6,12 +6,14 @@
 #   .\tools\convert_videos.ps1 -Source <folder> -Quality 9 -Width 1920 -Force
 param(
     [Parameter(Mandatory)] [string] $Source,
-    [string] $Dest = (Join-Path $PSScriptRoot "..\videos"),
+    [string] $Dest = "",                         # default: the repo's videos folder
     [ValidateRange(0, 10)] [int] $Quality = 8,   # Theora quality, 10 = best/biggest
     [int] $Width = 1920,
     [switch] $Force
 )
 $ErrorActionPreference = "Stop"
+# $PSScriptRoot is empty inside param() defaults on Windows PowerShell 5.1, so set it here.
+if (-not $Dest) { $Dest = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "..\videos" }
 $ffmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source
 if (-not $ffmpeg) {
     $ffmpeg = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Recurse -Filter ffmpeg.exe -ErrorAction SilentlyContinue |

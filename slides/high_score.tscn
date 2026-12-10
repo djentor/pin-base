@@ -1,0 +1,171 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://addons/mpf-gmc/classes/mpf_slide.gd" id="1_slide"]
+[ext_resource type="Script" path="res://scenes/ui/ui_font.gd" id="2_font"]
+[ext_resource type="Script" path="res://addons/mpf-gmc/classes/mpf_variable.gd" id="3_var"]
+[ext_resource type="Script" path="res://addons/mpf-gmc/classes/mpf_text_input.gd" id="4_input"]
+[ext_resource type="Script" path="res://scenes/ui/initials_entry.gd" id="5_entry"]
+[ext_resource type="Texture2D" path="res://assets/ui/background.png" id="6_bg"]
+[ext_resource type="Script" path="res://scenes/ui/flash_label.gd" id="7_flash"]
+
+[node name="high_score" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_slide")
+
+[node name="Black" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Background" type="TextureRect" parent="."]
+modulate = Color(0.35, 0.35, 0.35, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("6_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 560.0
+offset_top = 70.0
+offset_right = 1361.0
+offset_bottom = 130.0
+theme_override_colors/font_color = Color(0.741, 0.016, 0.02, 1)
+theme_override_font_sizes/font_size = 40
+text = "LOSERS CLUB"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="UiFont" type="Node" parent="Title"]
+script = ExtResource("2_font")
+spacing = 4.0
+stroke = 4.0
+
+[node name="Heading" type="Label" parent="."]
+layout_mode = 0
+offset_top = 160.0
+offset_right = 1920.0
+offset_bottom = 300.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 100
+text = "NEW HIGH SCORE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="UiFont" type="Node" parent="Heading"]
+script = ExtResource("2_font")
+family = "Melted Monster"
+spacing = 10.0
+stroke = 4.0
+stroke_color = Color(0, 0, 0, 1)
+
+[node name="Player" type="Label" parent="."]
+layout_mode = 0
+offset_top = 310.0
+offset_right = 1920.0
+offset_bottom = 370.0
+theme_override_colors/font_color = Color(0.741, 0.016, 0.02, 1)
+theme_override_font_sizes/font_size = 40
+text = "PLAYER 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_var")
+variable_type = 1
+variable_name = "player_num"
+template_string = "PLAYER %s"
+initialize_empty = false
+
+[node name="UiFont" type="Node" parent="Player"]
+script = ExtResource("2_font")
+spacing = 4.0
+stroke = 4.0
+
+[node name="Score" type="Label" parent="."]
+layout_mode = 0
+offset_top = 370.0
+offset_right = 1920.0
+offset_bottom = 510.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 100
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_var")
+variable_type = 1
+variable_name = "value"
+comma_separate = true
+
+[node name="UiFont" type="Node" parent="Score"]
+script = ExtResource("2_font")
+family = "Melted Monster"
+spacing = 10.0
+stroke = 4.0
+stroke_color = Color(0, 0, 0, 1)
+
+[node name="Initials" type="Label" parent="."]
+layout_mode = 0
+offset_top = 510.0
+offset_right = 1920.0
+offset_bottom = 710.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 180
+text = "___"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="UiFont" type="Node" parent="Initials"]
+script = ExtResource("2_font")
+family = "Melted Monster"
+spacing = 24.0
+stroke = 5.0
+stroke_color = Color(0.741, 0.016, 0.02, 1)
+
+[node name="Entry" type="Control" parent="."]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 735.0
+offset_right = 1780.0
+offset_bottom = 965.0
+mouse_filter = 2
+script = ExtResource("5_entry")
+
+[node name="Letters" type="HFlowContainer" parent="Entry"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 18
+alignment = 1
+script = ExtResource("4_input")
+allow_space = false
+grid_width = 88
+max_length = 3
+preview_character = false
+
+[node name="Hint" type="Label" parent="."]
+layout_mode = 0
+offset_top = 990.0
+offset_right = 1920.0
+offset_bottom = 1050.0
+theme_override_font_sizes/font_size = 40
+text = "FLIPPERS CHOOSE     LAUNCH SELECTS"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("7_flash")
+interval = 0.8
+
+[node name="UiFont" type="Node" parent="Hint"]
+script = ExtResource("2_font")
+spacing = 4.0
+stroke = 4.0

@@ -2,12 +2,14 @@
 
 - No game running: press and release to start a game (no coil fire).
 - Game running: hold the launch button to build power; release to fire.
+- High score initials entry (end of game): the button picks letters and
+  never fires the coil.
 
 - Power ramps from the coil's default_pulse_ms (min) up to its
-  max_pulse_ms (max) over RAMP_S seconds, then drops back to min and
-  ramps again.
+  max_pulse_ms (max) over RAMP_S seconds, then stays at max (a full
+  power bar always means full power).
 - If the button is still held after MAX_HOLD_S seconds, the launcher
-  fires automatically at max power (the end of the last ramp).
+  fires automatically at max power.
 
 Tune the power in config.yaml (c_auto_launch: default_pulse_ms and
 max_pulse_ms). MPF refuses any pulse above max_pulse_ms, so that value
@@ -26,7 +28,7 @@ from mpf.core.custom_code import CustomCode
 COIL = "c_auto_launch"
 SWITCH = "s_launch_button"
 
-RAMP_S = 2.0          # seconds from min to max before restarting at min
+RAMP_S = 2.0          # seconds from min to max (then stays at max)
 MAX_HOLD_S = 6.0      # hold limit: auto-fire at max power when reached
 DEBOUNCE_MS = 30      # the button must stay pressed/released this long
 COOLDOWN_S = 0.5      # ignore new presses right after a launch
@@ -73,11 +75,20 @@ class ChargeLauncher(CustomCode):
     def _game_running(self):
         return self.machine.game is not None
 
+    def _entering_initials(self):
+        """True while the high_score mode runs (end of game, initials entry)."""
+        if "high_score" not in self.machine.modes:
+            return False
+        return self.machine.modes["high_score"].active
+
     def _pressed(self, **kwargs):
         del kwargs
         if not self._game_running():
             # Attract: this press is a start button. The game starts on release.
             self._start_pressed = True
+            return
+        if self._entering_initials():
+            # High score initials entry: the button picks letters, never fires.
             return
         if self._press_time is not None:
             return
@@ -121,9 +132,14 @@ class ChargeLauncher(CustomCode):
         self._fire(self.max_ms, MAX_HOLD_S, timed_out=True)
 
     def pulse_for(self, held_s):
-        """Pulse length for a given hold time (sawtooth from min to max)."""
-        phase = (held_s % RAMP_S) / RAMP_S
-        return self.min_ms + int(round((self.max_ms - self.min_ms) * phase))
+        """Pulse length for a given hold time: ramps min -> max over RAMP_S, then holds max.
+
+        Each step of 1 ms gets an equal share of the ramp, and max is reached at RAMP_S
+        (rounding used to leave max only in the last few hundred ms).
+        """
+        span = self.max_ms - self.min_ms
+        phase = min(1.0, max(0.0, held_s / RAMP_S))
+        return self.min_ms + min(span, int(phase * span))
 
     def power_percent(self, pulse_ms):
         """Map a pulse length to 0-100 for the power bar (min power = 0)."""

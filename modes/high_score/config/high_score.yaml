@@ -1,0 +1,56 @@
+#config_version=6
+
+# Top 5 high scores, shown on the attract screen (slides/attract.tscn).
+# This overrides MPF's built-in high_score mode settings. MPF keeps them in
+# data/high_scores.yaml and sets machine vars score1_name / score1_value ... score5_*.
+# "_overwrite: true" replaces MPF's built-in lists/sections instead of adding to them.
+#
+# Initials entry (slides/high_score.tscn) when a game ends with a top 5 score:
+#   flippers = move left/right through the letters, launch button = pick.
+#   DEL removes the last letter, END saves (3 letters jumps to END automatically).
+# If END is picked with no letters, a Losers Club name from filler_initials is used.
+# If nobody finishes within enter_initials_timeout, MPF doesn't record the score.
+# award_slide_display_time 0 = no separate "award" slide afterwards.
+
+high_score:
+  enter_initials_timeout: 60s
+  award_slide_display_time: 0
+  filler_initials: [BIL, BEV, BEN, RIC, EDS, MIK, STN]
+  categories:
+    _overwrite: true
+    score:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+      - "5"
+  defaults:
+    _overwrite: true
+    score:
+      - PEN: 5000
+      - BIL: 2500
+      - BEV: 1000
+      - BEN: 500
+      - STN: 100
+
+slide_player:
+  _overwrite: true
+  high_score_enter_initials:
+    high_score:
+      action: play
+  # Each player gets a fresh entry screen (several players can make the top 5).
+  text_input_high_score_complete:
+    high_score:
+      action: remove
+
+event_player:
+  _overwrite: true
+  sw_left_flipper_active:
+    text_input:
+      action: left
+  sw_right_flipper_active:
+    text_input:
+      action: right
+  s_launch_button_active:
+    text_input:
+      action: select

@@ -34,6 +34,7 @@ modes:
   - attract
   - base
   - ss_georgie
+  - high_score     # MPF built-in; top 5 settings in modes/high_score/config
 
 # ---------------------------------------------------------------
 # Switches: direct inputs (J5 on the silkscreen), board 0
@@ -94,13 +95,22 @@ coils:
     default_pulse_ms: 12
     default_hold_power: 1.0
   # J6 slot 6: Q1 / D1
+  # Slings: the board fires them the instant the switch closes. recycle_factor 7 (the
+  # OPP maximum) keeps the coil off for 7 x pulse = 70 ms after each kick, so switch
+  # chatter from the kick can't refire it before MPF's 1 s lockout (autofire_coils) kicks in.
   c_sling_right:
     number: 0-0-0
     default_pulse_ms: 10     # 12 felt a little strong 2026-12-05
+    default_recycle: true
+    platform_settings:
+      recycle_factor: 7
   # J6 slot 7: Q13 / D13
   c_sling_left:
     number: 0-0-12
     default_pulse_ms: 10     # 12 felt a little strong 2026-12-05
+    default_recycle: true
+    platform_settings:
+      recycle_factor: 7
   # J6 slot 8: Q14 / D14
   # Hold-to-charge launcher (machine_code/charge_launcher.py):
   #   default_pulse_ms = minimum power (tap), max_pulse_ms = full charge.
@@ -109,7 +119,14 @@ coils:
     number: 0-0-13
     default_pulse_ms: 10
     max_pulse_ms: 15         # min + 5, per 2026-12-05
-  # J6 slot 9: Q15 / D15 (0-0-14) unused
+  # J6 slot 9: Q15 / D15
+  # Upper right playfield flipper, MAIN winding only. Its hold winding is spliced
+  # onto the right flipper's hold wire (c_flipper_right_hold, 0-0-10), so the right
+  # hold driver holds both flippers. Never give this coil hold power: it drives the
+  # low-ohm main winding (pulse only).
+  c_flipper_upper_right_main:
+    number: 0-0-14
+    default_pulse_ms: 18     # right main (22) minus 4, per 2026-12-09
 
 # ---------------------------------------------------------------
 # Flippers
@@ -138,23 +155,41 @@ flippers:
 # Slingshots: coil and switch must both be on the same board (board 0).
 # BENCH TEST: enabled at startup like the flippers. For normal play,
 # remove enable_events/disable_events so they only run during a ball.
+# Refire limit: each sling fires at most once per second. After every hit MPF turns
+# that sling off for timeout_disable_time. MPF needs a few ms to see the hit, so the
+# coils' recycle_factor (70 ms off on the board) covers the gap until then.
 autofire_coils:
+  # Upper right flipper: pulses its main winding when the RIGHT flipper button is
+  # pressed. Set up as an autofire, not a flipper, because MPF flippers with one coil
+  # always hold it, and holding this low-ohm main winding would blow F1. The right
+  # flipper's hold driver holds it up (both hold windings share that wire).
+  upper_right_flipper:
+    coil: c_flipper_upper_right_main
+    switch: s_flipper_right
+    enable_events: machine_reset_phase_3
+    disable_events: shutdown
   right_slingshot:
     coil: c_sling_right
     switch: s_sling_right
     enable_events: machine_reset_phase_3
     disable_events: shutdown
+    timeout_watch_time: 1000ms
+    timeout_max_hits: 1
+    timeout_disable_time: 1000ms
   left_slingshot:
     coil: c_sling_left
     switch: s_sling_left
     enable_events: machine_reset_phase_3
     disable_events: shutdown
+    timeout_watch_time: 1000ms
+    timeout_max_hits: 1
+    timeout_disable_time: 1000ms
 
 # ---------------------------------------------------------------
 # Custom code
 # ---------------------------------------------------------------
-# Hold-to-charge launcher: hold s_launch_button to build power (sawtooth,
-# min -> max every 2 s), release to fire c_auto_launch. Auto-fires at max
+# Hold-to-charge launcher: hold s_launch_button to build power (min -> max
+# over 2 s, then stays at max), release to fire c_auto_launch. Auto-fires at max
 # after 6 s of holding. Fires even with no ball in the lane.
 custom_code:
   - machine_code.charge_launcher.ChargeLauncher
