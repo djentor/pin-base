@@ -51,3 +51,23 @@ variable_name = "subtitle"
 script = ExtResource("3_font")
 family = "it font"
 spacing = 6.4
+
+[node name="Countdown" type="Label" parent="."]
+layout_mode = 0
+offset_top = 630.0
+offset_right = 1920.0
+offset_bottom = 770.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 110
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_var")
+variable_type = 1
+variable_name = "ticks_remaining"
+
+[node name="UiFont" type="Node" parent="Countdown"]
+script = ExtResource("3_font")
+family = "Melted Monster"
+spacing = 10.0
+stroke = 5.0
+stroke_color = Color(0.741, 0.016, 0.02, 1)

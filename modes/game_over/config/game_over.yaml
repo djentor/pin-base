@@ -1,0 +1,23 @@
+#config_version=6
+
+# End of game sequence. Holds the end of the game (use_wait_queue on game_ending)
+# so the main screen stays up until everything has played:
+#   1. last ball's drain clip (or PW Teeth) plays to the end; the display posts
+#      drain_clip_done / pw_teeth_done. If none comes (e.g. no clip), 15 s fallback.
+#   2. GAME OVER splash (slides/game_over.tscn) for 3 s.
+#   3. start_high_score: MPF's high score mode checks the scores and asks for
+#      initials if someone made the top 5 (modes/high_score).
+#   4. When the high score mode stops, this mode stops, the game ends, attract.
+# Timing lives in code/game_over.py (no counters/timers here: they deadlock a
+# mode that holds the game_ending queue).
+
+mode:
+  code: game_over.GameOver
+  start_events: game_ending
+  stop_events: mode_high_score_stopped
+  priority: 1400
+  game_mode: false
+  use_wait_queue: true
+
+slide_player:
+  show_game_over: game_over

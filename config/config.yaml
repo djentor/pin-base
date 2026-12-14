@@ -34,12 +34,14 @@ modes:
   - attract
   - base
   - ss_georgie
+  - drain          # drain switch ends the ball, only after a launch
+  - game_over      # end of game: last drain clip, GAME OVER, then high scores
   - high_score     # MPF built-in; top 5 settings in modes/high_score/config
 
 # ---------------------------------------------------------------
 # Switches: direct inputs (J5 on the silkscreen), board 0
 # Connector order: 0-0-1, 0-0-2, 0-0-3 (empty), GND (black common),
-#                  0-0-8, 0-0-9, 0-0-10, 0-0-11 (empty)
+#                  0-0-8, 0-0-9, 0-0-10, 0-0-11 (drain)
 # ---------------------------------------------------------------
 switches:
   s_flipper_right:
@@ -60,6 +62,32 @@ switches:
     tags: playfield_hit
   s_launch_button:
     number: 0-0-10       # auto launch button
+  # Drain (wired 2026-12-11, last pin of the connector). No trough yet, so a drain just
+  # ends the current ball (same as D on the display), but only once the ball has been
+  # launched: modes/drain arms it 1 s after the launcher fires. Ignores re-triggers for
+  # 1 s so a bouncing ball can't end two balls. Never tag it playfield_hit (it would
+  # start Hi Georgie). Replace with the trough's ball switches once the trough is in.
+  s_drain:
+    number: 0-0-11
+    ignore_window_ms: 1000ms
+
+# 3-bank drop targets (wired 2026-12-13): J2, first 3 pins, in connector order.
+# The bank's switch board takes power/ground from the LED power output.
+# Opto board (5 V from the LED power output; not 12 V). Its outputs read closed while a
+# target is UP, so the switches are type NC: MPF sees them active = target DOWN.
+# Tagged playfield_hit: these are not the moving boat target, so they can start Hi Georgie.
+  s_drop_1:
+    type: NC             # opto: closed while the target is up
+    number: 0-0-27       # J2 pin 1
+    tags: playfield_hit
+  s_drop_2:
+    type: NC             # opto: closed while the target is up
+    number: 0-0-26       # J2 pin 2
+    tags: playfield_hit
+  s_drop_3:
+    type: NC             # opto: closed while the target is up
+    number: 0-0-25       # J2 pin 3
+    tags: playfield_hit
 
 # ---------------------------------------------------------------
 # Coils: J6, Bank A (HV_A via J13, fuse F1 = 2.5A)
@@ -128,6 +156,36 @@ coils:
     number: 0-0-14
     default_pulse_ms: 18     # right main (22) minus 4, per 2026-12-09
 
+  # Bank B (power from the F2 solenoid power bank)
+  # 3-bank drop target reset coil. Start low and raise in 2-3 ms steps until all
+  # three targets reliably pop back up.
+  c_drop_reset:
+    number: 0-0-15
+    default_pulse_ms: 26     # 20 lifted the targets but they fell back (2026-12-13)
+
+# ---------------------------------------------------------------
+# Drop targets
+# ---------------------------------------------------------------
+# When the bank resets: machine_code/drop_bank_rules.py (1 s after a full bank, 0.5 s after a
+# single target; during SS Georgie targets stay down until the mode ends), plus the
+# reset_events below. Runs without a game too (bench).
+drop_targets:
+  dt_1:
+    switch: s_drop_1
+  dt_2:
+    switch: s_drop_2
+  dt_3:
+    switch: s_drop_3
+
+drop_target_banks:
+  dt_bank:
+    drop_targets: dt_1, dt_2, dt_3
+    reset_coils: c_drop_reset
+    # SS Georgie ending mid-ball: pw_teeth_done (1:28 or hurry-up ran out) or
+    # sewer_shot_made. An SS Georgie drain is covered by ball_starting (a reset on
+    # both would fire the coil twice in a row).
+    reset_events: machine_reset_phase_3, ball_starting, pw_teeth_done, sewer_shot_made, sewer_jackpot_done
+
 # ---------------------------------------------------------------
 # Flippers
 # ---------------------------------------------------------------
@@ -193,6 +251,7 @@ autofire_coils:
 # after 6 s of holding. Fires even with no ball in the lane.
 custom_code:
   - machine_code.charge_launcher.ChargeLauncher
+  - machine_code.drop_bank_rules.DropBankRules   # when the drop targets reset
 
 # ---------------------------------------------------------------
 # Playfield

@@ -6,8 +6,18 @@
 #                      callout LAUNCH BALL / Hit the boat to stop it, power meter
 #   launched        -> LAUNCH BALL fades out (subtitle stays), power meter hides
 #   first hit       -> hi_georgie video, callout GET THE BOAT / Hit the sewer targets
-#   1:28 or drain   -> pw_teeth full screen over everything, callout removed
+#   all 3 sewer     -> drop targets stay down; 10 s hurry-up to hit the sewer shot,
+#   targets down       callout HIT SEWER + countdown (each number fades, next scales in)
+#   sewer shot      -> SS GEORGIE JACKPOT / Bonus / 1,000,000 for 3 s, 1,000,000 points,
+#                      then the mode ends (no PW Teeth). Later: starts the underground
+#                      sewer mode (lower playfield, not built yet).
+#   1:28, hurry-up  -> pw_teeth full screen over everything, callout removed
+#   runs out, drain
 #   pw_teeth ends   -> mode ends (the display posts pw_teeth_done) -> normal play, no text
+#
+# Sewer shot: no switch yet. "sewer_shot" is posted by the S key on the display (gmc.cfg);
+# when the switch is in, post sewer_shot from it (e.g. events_when_activated).
+# It only counts while the hurry-up is running.
 #
 # "First hit" = any switch tagged playfield_hit (posts sw_playfield_hit). The
 # moving boat drop target must NOT carry that tag.
@@ -15,7 +25,7 @@
 
 mode:
   start_events: ball_started{ball==1}
-  stop_events: pw_teeth_done, ball_will_end
+  stop_events: pw_teeth_done, ball_will_end, sewer_jackpot_done
   priority: 200
 
 counters:
@@ -32,9 +42,32 @@ timers:
     control_events:
       - action: start
         event: georgie_started
+      - action: stop          # jackpot: no PW Teeth while the jackpot shows
+        event: sewer_shot_made
+  # Sewer hurry-up: starts when all three sewer drop targets are down.
+  sewer_hurry:
+    start_value: 10
+    end_value: 0
+    direction: down
+    control_events:
+      - action: start
+        event: drop_target_bank_dt_bank_down
+      - action: stop
+        event: sewer_shot_made
 
 event_player:
   timer_georgie_complete: georgie_ended
+  # Hurry-up ran out: same ending as the 1:28 running out (PW Teeth, then mode ends).
+  timer_sewer_hurry_complete: georgie_ended
+  # The shot only counts during the hurry-up.
+  sewer_shot{device.timers.sewer_hurry.running}: sewer_shot_made
+  # Jackpot shows for 3 s, then the mode ends.
+  # TODO: start the underground sewer mode (lower playfield) here once it's built.
+  sewer_shot_made: sewer_jackpot_done|3s
+
+variable_player:
+  sewer_shot_made:
+    score: 1000000
 
 slide_player:
   mode_ss_georgie_started:
@@ -62,6 +95,25 @@ widget_player:
       tokens:
         title: GET THE BOAT
         subtitle: Hit the sewer targets
+  # Hurry-up: HIT SEWER pops in, no subtitle; the big line under it counts down
+  # (the timer's ticks_remaining event arg).
+  timer_sewer_hurry_started:
+    callout:
+      action: update
+      tokens:
+        title: HIT SEWER
+        subtitle: ""
+  timer_sewer_hurry_tick:
+    callout:
+      action: update
+  # Jackpot (the big line takes the amount via the ticks_remaining token).
+  sewer_shot_made:
+    callout:
+      action: update
+      tokens:
+        title: SS GEORGIE JACKPOT
+        subtitle: Bonus
+        ticks_remaining: "1,000,000"
   georgie_ended:
     callout:
       action: remove

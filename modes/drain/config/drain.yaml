@@ -1,0 +1,15 @@
+#config_version=6
+
+# Drain switch (s_drain, 0-0-11) only ends the ball once the ball is in play:
+# each ball starts with the drain ignored; 1 s after the launcher fires
+# (arm_drain, posted by modes/base) this mode starts and a drain ends the ball.
+# Stops at the end of every ball, so the next ball must be launched again first.
+# No trough yet: replace with the trough's ball switches once it's in.
+
+mode:
+  start_events: arm_drain
+  stop_events: ball_will_end
+  priority: 150
+
+event_player:
+  s_drain_active: end_ball

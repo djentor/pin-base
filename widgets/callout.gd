@@ -1,6 +1,8 @@
 extends MPFWidget
 ## Centre-screen callout (e.g. "LAUNCH BALL / Hit the boat to stop it").
-## Text comes from widget_player tokens: title, subtitle.
+## Text comes from widget_player tokens: title, subtitle. The big third line shows the
+## event arg ticks_remaining (timer tick events = hurry-up countdown) or a token of the
+## same name (e.g. the jackpot amount); empty otherwise.
 ## Pops in, then gently sways and breathes until removed.
 ## widget_player action "update" with a new title pops it in again;
 ## action "method" + method: hide_title fades the title out and keeps the subtitle.
@@ -12,6 +14,7 @@ extends MPFWidget
 
 @onready var _title: Control = $Title
 @onready var _subtitle: Control = $Subtitle
+@onready var _countdown: Label = $Countdown
 
 var _t := 0.0
 var _idle := false
@@ -26,9 +29,56 @@ func _ready() -> void:
 
 func action_update(settings: Dictionary, kwargs: Dictionary = {}) -> void:
 	var before: String = _title.text
+	var count_before: String = _countdown.text
 	super(settings, kwargs)
+	_layout_countdown()
 	if _title.text != before and _title.text.strip_edges() != "":
 		_play_intro()
+	if _countdown.text != count_before:
+		_swap_countdown(count_before)
+
+
+## The big line sits under the subtitle, or straight under the title when there's
+## no subtitle (e.g. HIT SEWER + countdown). Measured to keep >= 24 px between lines.
+const COUNTDOWN_Y_UNDER_SUBTITLE := 630.0
+const COUNTDOWN_Y_UNDER_TITLE := 536.0
+
+func _layout_countdown() -> void:
+	var no_subtitle: bool = (_subtitle as Label).text.strip_edges() == ""
+	_countdown.position.y = COUNTDOWN_Y_UNDER_TITLE if no_subtitle else COUNTDOWN_Y_UNDER_SUBTITLE
+
+
+## Big line (event arg / token ticks_remaining, e.g. the hurry-up countdown): the old
+## number fades out quickly while the new one scales in from small to full size.
+func _swap_countdown(old_text: String) -> void:
+	if old_text != "":
+		var ghost := Label.new()
+		ghost.text = old_text
+		ghost.position = _countdown.position
+		ghost.size = _countdown.size
+		ghost.horizontal_alignment = _countdown.horizontal_alignment
+		ghost.vertical_alignment = _countdown.vertical_alignment
+		ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ghost.add_theme_font_override("font", _countdown.get_theme_font("font"))
+		ghost.add_theme_font_size_override("font_size", _countdown.get_theme_font_size("font_size"))
+		ghost.add_theme_color_override("font_color", _countdown.get_theme_color("font_color"))
+		ghost.add_theme_constant_override("outline_size", _countdown.get_theme_constant("outline_size"))
+		ghost.add_theme_color_override("font_outline_color", _countdown.get_theme_color("font_outline_color"))
+		ghost.pivot_offset = ghost.size / 2.0
+		add_child(ghost)
+		var out := create_tween().set_parallel()
+		out.tween_property(ghost, "modulate:a", 0.0, 0.15)
+		out.tween_property(ghost, "scale", Vector2(0.8, 0.8), 0.15)
+		out.chain().tween_callback(ghost.queue_free)
+	if _countdown.text == "":
+		return
+	_countdown.pivot_offset = _countdown.size / 2.0
+	_countdown.scale = Vector2(0.3, 0.3)
+	_countdown.modulate.a = 0.0
+	var t := create_tween().set_parallel()
+	t.tween_property(_countdown, "modulate:a", 1.0, 0.12).set_delay(0.08)
+	t.tween_property(_countdown, "scale", Vector2.ONE, 0.4).set_delay(0.08) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## widget_player: action: method, method: hide_title

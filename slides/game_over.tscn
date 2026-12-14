@@ -1,0 +1,136 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://addons/mpf-gmc/classes/mpf_slide.gd" id="1_slide"]
+[ext_resource type="Script" path="res://scenes/ui/ui_font.gd" id="2_font"]
+[ext_resource type="Script" path="res://addons/mpf-gmc/classes/mpf_variable.gd" id="3_var"]
+[ext_resource type="Script" path="res://scenes/ui/pop_in.gd" id="4_pop"]
+[ext_resource type="Texture2D" path="res://assets/ui/background.png" id="6_bg"]
+
+[node name="game_over" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_slide")
+
+[node name="Black" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Background" type="TextureRect" parent="."]
+modulate = Color(0.35, 0.35, 0.35, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("6_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 137.0
+offset_right = 1760.0
+offset_bottom = 437.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 220
+text = "GAME OVER"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_pop")
+
+[node name="UiFont" type="Node" parent="Title"]
+script = ExtResource("2_font")
+family = "Melted Monster"
+spacing = 16.0
+stroke = 6.0
+stroke_color = Color(0.741, 0.016, 0.02, 1)
+
+[node name="Player1" type="Label" parent="."]
+layout_mode = 0
+offset_top = 477.0
+offset_right = 1920.0
+offset_bottom = 547.0
+theme_override_colors/font_color = Color(0.741, 0.016, 0.02, 1)
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_var")
+variable_type = 4
+variable_name = "score"
+comma_separate = true
+template_string = "PLAYER 1     %s"
+
+[node name="UiFont" type="Node" parent="Player1"]
+script = ExtResource("2_font")
+spacing = 5.0
+stroke = 4.0
+
+[node name="Player2" type="Label" parent="."]
+layout_mode = 0
+offset_top = 585.0
+offset_right = 1920.0
+offset_bottom = 655.0
+theme_override_colors/font_color = Color(0.741, 0.016, 0.02, 1)
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_var")
+variable_type = 5
+variable_name = "score"
+comma_separate = true
+template_string = "PLAYER 2     %s"
+min_players = 2
+
+[node name="UiFont" type="Node" parent="Player2"]
+script = ExtResource("2_font")
+spacing = 5.0
+stroke = 4.0
+
+[node name="Player3" type="Label" parent="."]
+layout_mode = 0
+offset_top = 693.0
+offset_right = 1920.0
+offset_bottom = 763.0
+theme_override_colors/font_color = Color(0.741, 0.016, 0.02, 1)
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_var")
+variable_type = 6
+variable_name = "score"
+comma_separate = true
+template_string = "PLAYER 3     %s"
+min_players = 3
+
+[node name="UiFont" type="Node" parent="Player3"]
+script = ExtResource("2_font")
+spacing = 5.0
+stroke = 4.0
+
+[node name="Player4" type="Label" parent="."]
+layout_mode = 0
+offset_top = 801.0
+offset_right = 1920.0
+offset_bottom = 871.0
+theme_override_colors/font_color = Color(0.741, 0.016, 0.02, 1)
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_var")
+variable_type = 7
+variable_name = "score"
+comma_separate = true
+template_string = "PLAYER 4     %s"
+min_players = 4
+
+[node name="UiFont" type="Node" parent="Player4"]
+script = ExtResource("2_font")
+spacing = 5.0
+stroke = 4.0

@@ -5,12 +5,17 @@
 # data/high_scores.yaml and sets machine vars score1_name / score1_value ... score5_*.
 # "_overwrite: true" replaces MPF's built-in lists/sections instead of adding to them.
 #
-# Initials entry (slides/high_score.tscn) when a game ends with a top 5 score:
+# Initials entry (slides/high_score.tscn) when a game ends with a top 5 score.
+# A score has to beat 5th place (and be above 0) to qualify:
 #   flippers = move left/right through the letters, launch button = pick.
 #   DEL removes the last letter, END saves (3 letters jumps to END automatically).
 # If END is picked with no letters, a Losers Club name from filler_initials is used.
 # If nobody finishes within enter_initials_timeout, MPF doesn't record the score.
 # award_slide_display_time 0 = no separate "award" slide afterwards.
+
+# Started by modes/game_over after the GAME OVER splash (not straight on game_ending).
+mode:
+  start_events: start_high_score
 
 high_score:
   enter_initials_timeout: 60s

@@ -35,14 +35,16 @@ runs it.
 
 Display bench keys (click the window first): `A` / `'` slings, `Space` launch button
 (starts a game in attract), `Z` / `/` flipper buttons, `D` drain (ends the current ball),
-`Esc` quits. Set `fullscreen=true` in `gmc.cfg` for the backbox.
+`S` sewer shot (no switch yet), `Esc` quits. Set `fullscreen=true` in `gmc.cfg` for the backbox.
 
 ## Layout
 - `config/config.yaml`: OPP platform + COM ports, switches, coils, flippers, slings, scoring
 - `machine_code/charge_launcher.py`: launch button. Starts a game from attract, then is a
   hold-to-charge ball launcher (power by hold time)
 - `modes/attract`, `modes/base`: attract mode (bench screen) and base game mode (scoring)
-- `modes/high_score`: top 5 scores (MPF's built-in mode, saved in `data/high_scores.yaml`).
+- `modes/game_over`: end of game. Holds the game open so the last drain clip plays out, then
+  shows GAME OVER (`slides/game_over.tscn`, final scores) for 3 s, then starts the high score check
+- `modes/high_score`: top 5 scores (a score must beat 5th place and be above 0) (MPF's built-in mode, saved in `data/high_scores.yaml`).
   A top 5 score at game end opens initials entry (`slides/high_score.tscn`): flippers move,
   launch button picks (it never fires the coil there), DEL / END. 60 s to finish or the score
   isn't saved; END with no letters uses a random Losers Club name
@@ -62,8 +64,13 @@ Display bench keys (click the window first): `A` / `'` slings, `Space` launch bu
   2. Launched: LAUNCH BALL and the power meter fade out; the subtitle stays.
   3. First playfield hit (any switch tagged `playfield_hit`; never tag the moving boat drop
      target): `hi_georgie`, GET THE BOAT / Hit the sewer targets.
-  4. After 1:28, or if the ball drains: `pw_teeth` plays once, full screen over everything.
-  5. Then normal play: no mode text or callouts, still image background.
+  4. All three sewer drop targets down: they stay down and a 10 s hurry-up starts: HIT SEWER
+     with a countdown under it (each number fades out, the next scales in). Sewer shot in time:
+     SS GEORGIE JACKPOT / Bonus / 1,000,000 for 3 s (1,000,000 points), then SS Georgie ends,
+     no PW Teeth. (Later: starts the underground sewer mode on the lower playfield.)
+  5. After 1:28, if the hurry-up runs out, or if the ball drains: `pw_teeth` plays once, full
+     screen over everything.
+  6. Then normal play: no mode text or callouts, still image background.
 
   Music: during a game, `Music/music_track_1`, `_2`, … (.mp3/.ogg/.wav) play in number order and
   loop back to track 1 (`scenes/ui/music_player.gd` on the main slide). The music ducks 18 dB
@@ -90,6 +97,21 @@ H first hit (Hi Georgie), G Georgie over (PW Teeth), D drain, S score, 1-4 playe
 & "C:\Users\amp\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe" --path . res://scenes/ui/main_preview.tscn
 ```
 
+## Screen layout rules
+Normal practice for every screen (1920x1080):
+- **At least 8 px** of empty space between any two lines of text.
+- **16–24 px** between lines that belong together (e.g. a player number and its score).
+- **24 px or more** between different sections (title, scores, entry area, hints).
+- Measure the *drawn* text, not the Label boxes: the drippy fonts, strokes and scaled
+  letters draw well outside their boxes.
+
+Check a slide with the measuring tool: it renders each element alone at 1920x1080, prints its
+drawn top/bottom and the gap to the next one, and flags anything under 8 px:
+```powershell
+& "C:\Users\amp\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe" --path . res://tools/measure_slide.tscn -- res://slides/high_score.tscn - AB
+```
+(`-` = no screenshot, or give a .png path; `AB` = letters to type on the initials screen.)
+
 ## Bench state
 - Flippers (dual-wound, J6 Bank A) and slings (autofire, 10 points each, max once a second)
   run without a game.
@@ -98,8 +120,19 @@ H first hit (Hi Georgie), G Georgie over (PW Teeth), D drain, S score, 1-4 playe
 - Launch button: press in attract to start a game. In a game, hold to charge (10–15 ms, full
   after 2 s and stays full), release to fire; auto-fires at full power after 6 s. Tune in `config.yaml` under
   `c_auto_launch`.
-- No trough yet: `machine: min_balls: 0` lets a game start with no balls counted, and a ball
-  never drains on its own: press `D` on the display to end the ball.
+- 3-bank drop targets: opto board powered from the 5 V LED output (not 12 V), switches on J2
+  pins 1-3 (0-0-27, 0-0-26, 0-0-25) set to `type: NC` (the optos read closed while a target is
+  up), reset coil `c_drop_reset`
+  on 0-0-15 (Bank B, fuse F2, 26 ms). Resets 1 s after all three are down, at every ball
+  start and when MPF starts. During SS Georgie dropped targets stay down (even all three, which
+  starts the sewer hurry-up) until SS Georgie ends; the rest of the time a single dropped target resets 0.5 s later, unless all
+  three went down within that 0.5 s (one sweeping shot), which counts as a full bank
+  (`machine_code/drop_bank_rules.py`). 100 points each, 1,000 for the bank; they count as
+  playfield hits.
+- No trough yet: `machine: min_balls: 0` lets a game start with no balls counted.
+- Drain switch `s_drain` (0-0-11, last pin of the switch connector): ends the current ball, but
+  only once that ball has been launched (`modes/drain` arms it 1 s after the launcher fires;
+  re-triggers within 1 s are ignored). `D` on the display ends the ball any time.
 
 Docs: https://missionpinball.org/latest/hardware/opp/cobrapin/ ·
 https://missionpinball.org/latest/gmc/

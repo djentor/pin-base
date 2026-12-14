@@ -36,6 +36,8 @@ signal clip_changed(clip: String)
 @export var from_clips: Dictionary = {
 	"georgie_ended": {"hi_georgie": "pw_teeth"},
 	"ball_will_end": {"hi_georgie": "pw_teeth"},
+	# Sewer shot made during the hurry-up: SS Georgie won, no PW Teeth.
+	"sewer_shot_made": {"hi_georgie": ""},
 }
 ## MPF event for a ball drain. from_clips[drain_event] is checked first; if the playing
 ## clip has no entry, a random drain clip plays. Empty = no drain clips (e.g. attract).
@@ -229,6 +231,10 @@ func _on_finished() -> void:
 		play(after_clips[done])
 	else:
 		stop()
-	if finish_events.has(done) and not Engine.is_editor_hint():
-		MPF.server.send_event(finish_events[done])
+	if not Engine.is_editor_hint():
+		if finish_events.has(done):
+			MPF.server.send_event(finish_events[done])
+		elif _is_drain_clip(done):
+			# modes/game_over waits for this on the last ball before GAME OVER.
+			MPF.server.send_event("drain_clip_done")
 	clip_finished.emit(done)

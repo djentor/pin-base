@@ -17,12 +17,12 @@ func _ready() -> void:
 	var input := get_node(input_path)
 	var letters := LabelSettings.new()
 	letters.font = UiFont.get_font("Shadow of the deads Over", ["Impact"])
-	letters.font_size = 64
+	letters.font_size = 50
 	letters.font_color = Color.WHITE
-	letters.outline_size = 16
+	letters.outline_size = 14
 	letters.outline_color = Color.BLACK
 	var special := letters.duplicate() as LabelSettings
-	special.font_size = 44
+	special.font_size = 36
 	input.character_appearance = letters
 	input.special_appearance = special
 	input.highlight_color = RED

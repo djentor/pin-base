@@ -2,8 +2,8 @@
 
 - No game running: press and release to start a game (no coil fire).
 - Game running: hold the launch button to build power; release to fire.
-- High score initials entry (end of game): the button picks letters and
-  never fires the coil.
+- End of game (GAME OVER, high score initials entry): the button never
+  fires the coil; during initials entry it picks letters.
 
 - Power ramps from the coil's default_pulse_ms (min) up to its
   max_pulse_ms (max) over RAMP_S seconds, then stays at max (a full
@@ -32,6 +32,7 @@ RAMP_S = 2.0          # seconds from min to max (then stays at max)
 MAX_HOLD_S = 6.0      # hold limit: auto-fire at max power when reached
 DEBOUNCE_MS = 30      # the button must stay pressed/released this long
 COOLDOWN_S = 0.5      # ignore new presses right after a launch
+GAME_END_LOCKOUT_S = 1.5   # no game start right after a game ends (e.g. the END pick in initials)
 
 POWER_VAR = "launcher_power"
 POWER_UPDATE_MS = 50  # how often the power bar value refreshes while held
@@ -50,7 +51,9 @@ class ChargeLauncher(CustomCode):
         self._press_time = None
         self._start_pressed = False
         self._last_fire_time = -COOLDOWN_S
+        self._game_end_time = -GAME_END_LOCKOUT_S
         self.machine.events.add_handler("init_phase_4", self._setup)
+        self.machine.events.add_handler("game_ended", self._game_ended)
 
     def _setup(self, **kwargs):
         del kwargs
@@ -76,14 +79,17 @@ class ChargeLauncher(CustomCode):
         return self.machine.game is not None
 
     def _entering_initials(self):
-        """True while the high_score mode runs (end of game, initials entry)."""
-        if "high_score" not in self.machine.modes:
-            return False
-        return self.machine.modes["high_score"].active
+        """True during the end-of-game sequence (GAME OVER, high score initials entry)."""
+        return any(name in self.machine.modes and self.machine.modes[name].active
+                   for name in ("game_over", "high_score"))
 
     def _pressed(self, **kwargs):
         del kwargs
         if not self._game_running():
+            # A press that began as the game ended (e.g. picking END on the
+            # initials screen) must not start the next game.
+            if self._now() - self._game_end_time < GAME_END_LOCKOUT_S:
+                return
             # Attract: this press is a start button. The game starts on release.
             self._start_pressed = True
             return
@@ -99,6 +105,11 @@ class ChargeLauncher(CustomCode):
         self.delay.add(int(MAX_HOLD_S * 1000), self._timed_out, _TIMEOUT_DELAY)
         self._update_power()
         self.machine.events.post("launcher_charge_started")
+
+    def _game_ended(self, **kwargs):
+        del kwargs
+        self._game_end_time = self._now()
+        self._start_pressed = False
 
     def _released(self, **kwargs):
         del kwargs

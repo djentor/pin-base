@@ -14,6 +14,20 @@ variable_player:
     score: 10
   s_sling_left_active:
     score: 10
+  # 3-bank drop targets: 100 each, 1,000 bonus for the whole bank.
+  drop_target_dt_1_down:
+    score: 100
+  drop_target_dt_2_down:
+    score: 100
+  drop_target_dt_3_down:
+    score: 100
+  drop_target_bank_dt_bank_down:
+    score: 1000
 
 # Normal play shows no mode text or callouts. The game-start mode
 # (modes/ss_georgie) handles its own text and videos.
+
+# Drain only counts once the ball is launched: 1 s after the launcher fires,
+# modes/drain starts and the drain switch ends the ball.
+event_player:
+  launcher_fired: arm_drain|1s
